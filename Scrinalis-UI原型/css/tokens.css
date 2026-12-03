@@ -1,0 +1,207 @@
+/* =============================================================================
+ * Scrinalis 设计 Token —— 逐字落自《Scrinalis-03-前端与UI设计规格-AI阅读版-v2》第 4 节
+ * 组件只消费变量；本文件是唯一允许出现 HEX 字面量的地方（含主题定义）。
+ * 对应章节：4.2 主色 / 4.3 语义与中性 / 4.4 对比度基线 / 4.5 字体 / 4.6 间距
+ *           4.7 圆角边框阴影 / 4.8 暗色 / 4.9 动效 / 3.1 布局尺寸
+ * ============================================================================= */
+
+:root {
+  /* --- 4.2 品牌主色 Brand（冷蓝） ---------------------------------------- */
+  --scr-brand-50:  #F0F4F9;
+  --scr-brand-100: #DCE6F0;
+  --scr-brand-200: #B9CCE0;
+  --scr-brand-300: #8FAFCA;
+  --scr-brand-400: #5E88AE;
+  --scr-brand-500: #3C6795;
+  --scr-brand-600: #30527F;
+  --scr-brand-700: #25415F;
+  --scr-brand-800: #1A2F45;
+  --scr-brand-900: #101D2C;
+
+  /* --- 4.2 强调色 Accent（琥珀） ----------------------------------------- */
+  --scr-accent-300: #F2D08A;
+  --scr-accent-400: #E9B85C;
+  --scr-accent-500: #E0A030;
+  --scr-accent-600: #C07E1C;
+  --scr-accent-700: #8F5D12;
+
+  /* --- 4.3 语义色 --------------------------------------------------------- */
+  --scr-success-500: #35915C;
+  --scr-success-600: #277044;
+  --scr-success-bg:  #E7F4EC;
+  --scr-warning-500: #B87500;
+  --scr-warning-600: #8A5200;
+  --scr-warning-bg:  #FFF4E0;
+  --scr-danger-500:  #C7443A;
+  --scr-danger-600:  #B3372F;
+  --scr-danger-700:  #93291F;
+  --scr-danger-bg:   #FDECEA;
+
+  /* --- 4.3 中性色阶（暖灰，纸感） ---------------------------------------- */
+  --scr-n-0:   #FFFFFF;
+  --scr-n-50:  #FAF9F7;
+  --scr-n-100: #F4F2ED;
+  --scr-n-200: #E6E2D9;
+  --scr-n-300: #CFC9BD;
+  --scr-n-400: #9E978C; /* 只用于图标与装饰，禁止用于文字（4.4） */
+  --scr-n-500: #75695C;
+  --scr-n-600: #5A5348;
+  --scr-n-700: #443E35;
+  --scr-n-800: #33302B;
+  --scr-n-900: #211F1C;
+
+  /* --- 4.8 暗色 token 集（在 :root 定义，暗色时映射到消费变量） ---------- */
+  --scr-d-canvas:    #14161A;
+  --scr-d-surface:   #1B1E24;
+  --scr-d-surface-2: #22262E;
+  --scr-d-border:    #333944;
+  --scr-d-text:      #E8E6E1;
+  --scr-d-text-2:    #A8A49C;
+  --scr-d-primary:   #3E6E9E;
+  --scr-d-link:      #A2BDD5;
+  --scr-d-accent:    #E9B85C;
+  --scr-d-success:   #6FBF8E;
+  --scr-d-warning:   #E3A64B;
+  --scr-d-danger:    #E88A80;
+
+  /* --- 语义消费变量：组件只认这些，切主题不改组件 ------------------------ */
+  --scr-canvas:            var(--scr-n-50);
+  --scr-surface:           var(--scr-n-0);
+  --scr-surface-2:         var(--scr-n-100);
+  --scr-text:              var(--scr-n-800);
+  --scr-text-2:            var(--scr-n-600);
+  --scr-text-3:            var(--scr-n-500);
+  --scr-title:             var(--scr-n-900);
+  --scr-border-color:      var(--scr-n-200);
+  --scr-border-strong-color: var(--scr-n-300);
+  --scr-primary:           var(--scr-brand-600);
+  --scr-primary-hover:     var(--scr-brand-500);
+  --scr-primary-soft:      var(--scr-brand-50);
+  --scr-link:              var(--scr-brand-600);
+  --scr-accent:            var(--scr-accent-500);
+  --scr-accent-text:       var(--scr-accent-700);
+  --scr-success:           var(--scr-success-600);
+  --scr-warning:           var(--scr-warning-600);
+  --scr-danger:            var(--scr-danger-600);
+  --scr-skeleton-base:     var(--scr-n-100);
+  --scr-skeleton-shine:    var(--scr-n-200);
+
+  /* --- 4.5 字体族 --------------------------------------------------------- */
+  --scr-font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --scr-font-mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* --- 4.5 八阶字号 + 对应行高 ------------------------------------------- */
+  --scr-text-xs: 12px;  --scr-lh-xs: 18px;
+  --scr-text-sm: 13px;  --scr-lh-sm: 20px;
+  --scr-text-base: 14px; --scr-lh-base: 22px;   /* 界面默认 */
+  --scr-text-md: 16px;  --scr-lh-md: 26px;      /* 文档正文 */
+  --scr-text-lg: 18px;  --scr-lh-lg: 28px;
+  --scr-text-xl: 22px;  --scr-lh-xl: 32px;
+  --scr-text-2xl: 28px; --scr-lh-2xl: 38px;
+  --scr-text-3xl: 34px; --scr-lh-3xl: 44px;
+
+  /* --- 4.6 间距体系（基础单位 4px） -------------------------------------- */
+  --scr-space-0: 0;
+  --scr-space-1: 4px;
+  --scr-space-2: 8px;
+  --scr-space-3: 12px;
+  --scr-space-4: 16px;
+  --scr-space-5: 20px;
+  --scr-space-6: 24px;
+  --scr-space-8: 32px;
+  --scr-space-10: 40px;
+  --scr-space-12: 48px;
+  --scr-space-16: 64px;
+
+  /* --- 4.6 固定尺寸 ------------------------------------------------------- */
+  --scr-size-control-sm: 28px;
+  --scr-size-control-md: 36px;
+  --scr-size-control-lg: 44px;
+  --scr-size-icon-sm: 16px;
+  --scr-size-icon-md: 20px;
+  --scr-size-icon-lg: 24px;
+  --scr-size-avatar-sm: 24px;
+  --scr-size-avatar-md: 32px;
+  --scr-size-avatar-lg: 40px;
+  --scr-size-hit: 32px;
+
+  /* --- 4.7 圆角 ----------------------------------------------------------- */
+  --scr-radius-xs: 2px;
+  --scr-radius-sm: 4px;
+  --scr-radius-md: 6px;
+  --scr-radius-lg: 10px;
+  --scr-radius-full: 999px;
+
+  /* --- 4.7 边框 ----------------------------------------------------------- */
+  --scr-border-hairline: 1px solid var(--scr-border-color);
+  --scr-border-strong: 1px solid var(--scr-border-strong-color);
+  --scr-border-focus: 2px solid var(--scr-brand-500);
+  --scr-border-danger: 1px solid var(--scr-danger-600);
+
+  /* --- 4.7 阴影（层级：0 画布→1 卡片→2 粘顶→3 下拉→4 对话→5 命令面板） ---- */
+  --scr-shadow-xs: 0 1px 2px rgba(33,31,28,0.06);
+  --scr-shadow-sm: 0 2px 6px rgba(33,31,28,0.08);
+  --scr-shadow-md: 0 8px 24px rgba(33,31,28,0.12);
+  --scr-shadow-lg: 0 16px 48px rgba(33,31,28,0.16);
+  --scr-shadow-focus: 0 0 0 3px rgba(60,103,149,0.24);
+
+  /* --- 3.1 布局骨架尺寸 --------------------------------------------------- */
+  --scr-topbar-h: 56px;
+  --scr-sidenav-w: 280px;
+  --scr-sidenav-w-collapsed: 48px;
+  --scr-breadcrumb-h: 40px;
+  --scr-content-max: 1280px;
+  --scr-content-read: 760px;
+
+  /* --- 4.9 动效 ----------------------------------------------------------- */
+  --scr-motion-hover: 120ms;
+  --scr-motion-expand: 200ms;
+  --scr-motion-drawer: 240ms;
+  --scr-motion-dialog: 180ms;
+  --scr-ease-out: ease-out;
+  --scr-ease-in-out: ease-in-out;
+  --scr-ease-drawer: cubic-bezier(0.2, 0, 0, 1);
+
+  /* --- 6.5 断点（仅作注释锚点，媒体查询见 app.css） ----------------------
+   * xl ≥1440  lg 1200–1439  md 1024–1199  sm 768–1023  xs <768
+   * 最小支持宽度 1024px 全功能；<1024px 编辑器只读
+   * ---------------------------------------------------------------------- */
+}
+
+/* --- 4.8 暗色模式：覆盖同名消费变量，组件代码零改动 ---------------------- */
+[data-theme="dark"] {
+  --scr-canvas:            var(--scr-d-canvas);
+  --scr-surface:           var(--scr-d-surface);
+  --scr-surface-2:         var(--scr-d-surface-2);
+  --scr-text:              var(--scr-d-text);
+  --scr-text-2:            var(--scr-d-text-2);
+  --scr-text-3:            var(--scr-d-text-2);
+  --scr-title:             var(--scr-d-text);
+  --scr-border-color:      var(--scr-d-border);
+  --scr-border-strong-color: var(--scr-d-border);
+  --scr-primary:           var(--scr-d-primary);
+  --scr-primary-hover:     #4C7FAD;
+  --scr-primary-soft:      #1E2C3B;
+  --scr-link:              var(--scr-d-link);
+  --scr-accent:            var(--scr-d-accent);
+  --scr-accent-text:       var(--scr-d-accent);
+  --scr-success:           var(--scr-d-success);
+  --scr-warning:           var(--scr-d-warning);
+  --scr-danger:            var(--scr-d-danger);
+  --scr-skeleton-base:     var(--scr-d-surface-2);
+  --scr-skeleton-shine:    #2C313B;
+  --scr-shadow-xs: 0 1px 2px rgba(0,0,0,0.4);
+  --scr-shadow-sm: 0 2px 6px rgba(0,0,0,0.5);
+  --scr-shadow-md: 0 8px 24px rgba(0,0,0,0.55);
+  --scr-shadow-lg: 0 16px 48px rgba(0,0,0,0.6);
+}
+
+/* --- 4.9 可访问性：减弱动效 ---------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --scr-motion-hover: 0ms;
+    --scr-motion-expand: 0ms;
+    --scr-motion-drawer: 0ms;
+    --scr-motion-dialog: 0ms;
+  }
+}
