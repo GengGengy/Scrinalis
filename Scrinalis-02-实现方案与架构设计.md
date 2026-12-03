@@ -7,7 +7,7 @@
 | 上游输入 | 《Scrinalis 功能产品设计需求文档》v0.9（36 个功能域 / 163 条验收） |
 | 下游文档 | 03 面向 AI 的前端与 UI 设计规格 |
 | 目标读者 | 后端研发（主要）、前端研发、测试、运维 |
-| 版本 | **v2.3**（**注册即入默认组织 `scrinalis_everyone`，删除组织选择分支与两个端点**；**新增默认组织／默认空间与 `/me/home` 入口**；其余契约沿用 v2.2） |
+| 版本 | **v2.5**（**产品简化定稿**：移除评审/审批流程、移除附件管理页、评论收敛为「无已解决状态」；前端同步见 03 附注与 FRONTEND-README；本节摘要为权威口径） |
 | 修订依据 | 《Scrinalis 三份交付文档交叉质检与一致性复核报告》（token `BF3xbPyxeohHjIxYXGbchkBvn3c`），归属本文的 P0／P1／P2 逐条处置见**附录 C** |
 | 日期 | 2026-12-02 |
 
@@ -17,8 +17,18 @@
 
 **两条必须先说清的前提**：
 
-1. **运行时版本：任务需求指定 .NET 8，PRD 未指定版本。** PRD 第 9 行只写"后端 .NET 自研"，全文不含 `.NET 8`；v1.0 把"任务需求"写成"PRD 指定"是归因错误，此处更正。.NET 8 的终止支持日期是 2026-11-10（当前 2026-12-02 已不再接收安全补丁），仍在支持期的 LTS 是 .NET 10（支持到 2028-11-14）。**本文按 .NET 10 / ASP.NET Core 10 / EF Core 10（`net10.0`）编写，这是一个需要显式记录的决策，不是对 PRD 的服从。** 若环境必须锁 .NET 8，替换项见 §1.5「锁定 net8.0 的逐项替换表」——不要用"高比例兼容"这种不可核验的说法。
+1. **运行时版本：已定稿 .NET 10（`net10.0`）——产品决策，不再是待确认项。** 用户已确认采用 .NET 10；PRD 第 9 行只写"后端 .NET 自研"未指定版本，v1.0 把"任务需求"写成"PRD 指定"是归因错误（此处保留更正记录）。.NET 8 已于 2026-11-10 结束支持（不再接收安全补丁），.NET 10 是当前 LTS（支持到 2028-11-14）。**本文按 .NET 10 / ASP.NET Core 10 / EF Core 10 / C# 14 编写，锁定 `<TargetFramework>net10.0</TargetFramework>`（`Directory.Build.props` 一处统一）。** v1.5 曾保留的 net8.0 回退表降级为历史备查（§1.5），不再作为可选项维护。
 2. **PRD 是唯一功能基线。** 本文每个设计点尽量标注它兑现了哪条 FR/AC，便于测试反查。凡 PRD 未定义、由本文补的技术细节（表字段、缓存键、错误码），都属实现自由，测试以 PRD 的可观察结果为准。
+
+**v2.5 变更摘要（产品简化定稿，凡旧章节与本摘要冲突处以本摘要为准，共 7 项）**：
+
+1. **移除评审/审批/流程（全局）**：页面状态机简化为 `draft → published → deprecated` 三态（`review/评审中` 状态删除，不再出现于状态徽标、版本状态、任何端点响应枚举）。**发布即产生新版本**（`POST /pages/{pageId}/publish` 直接从当前草稿创建版本并置 published），无审批、无工作流、无评审任务。相关 UI 文案（"评审中/发布前请确认检查清单/审批"）全部移除。
+2. **移除附件管理页（路由 #20）**：`GET/DELETE /pages/{pageId}/attachments` 与「附件列表页」不再构成前端功能（分片上传契约 `attachments/init|complete` 保留在 §3.8.6 作为后端演进参考，前端暂用简化直传）。**附件策略改为：图片经编辑器上传后以 `<img>` 直接内联正文**（点击全屏浏览，lightbox），**文件以 `download` 链接插入正文**（不提供在线浏览）。
+3. **新增简化直传端点**：`POST /attachments/upload`（multipart/form-data，字段 `file`，单文件 100MB 上限、类型/魔数校验沿用 §3.8.6）→ `200 { url, fileName, fileId, sizeBytes }`；文件落对象存储/本地 `uploads/{yyyyMMdd}/{fileId}{ext}`，经静态路径 `/uploads/...` 提供访问。实现参考 `Scrinalis-server/Program.cs`（开发期 Minimal API 版本）。
+4. **行内评论契约收敛**：`POST /pages/{pageId}/comments { body, anchorText }` 中 `anchorText` 非空即**行内评论**（前端以 `span[data-comment-id]` 锚点高亮正文、点击评论卡片定位闪烁）；`anchorText` 为空即页面级评论。**评论无「已解决/重新打开」状态**：`PUT /pages/{pageId}/comments/{commentId}`（resolve）从契约中删除，`Comment.state` 字段废弃；评论无复制链接；**删除评论仅限评论作者本人或系统管理员**（服务端按 JWT 身份强校验，403 `COMMENT_DELETE_FORBIDDEN`）。新增**@提及**：评论 body 中的 `@名字` 由前端从组织成员列表选择插入，后端只需原样存储（提及通知为后续可选增强，暂不做）。
+5. **评论统一写入**：页面级评论与行内评论共用同一端点与表（`comments.anchor_text`）；前端查看页是唯一添加入口（编辑器内不添加评论，仅展示锚点与只读侧栏）。
+6. **路由 56 → 55 条**（#20 附件管理删除，编号不复用）；端点 138 行 − 4（附件列表/删除/resolve 评论 + org-selection 已在 v2.3 处理）+ 1（`POST /attachments/upload`）= **135 行**。
+7. **前端编辑器基线**：TipTap 3.x 全功能（表格/任务列表/图片/对齐/文字色/字号字体/上下标/高亮/撤销重做）+ 自定义块（提示框 callout 四变体/状态标签/折叠块 details/目录 toc/Include 引用块/页面链接 mark/评论锚点 mark）；工具栏分组流式排布、无折叠态；块类型完整清单见 §3.6 与 `src/app/features/space.pages.ts`（P[17] 段注释）。
 
 **v2.2 变更摘要（只两项，其余不动）**：
 
@@ -178,7 +188,7 @@ MVP 只为**一个进程 + 一个数据库实例**，不做微服务拆分。这
 
 **唯一允许"跨库"的地方是平台库→组织库的"路由"动作**，即根据平台库的成员关系决定"打开哪个组织库"，这在应用层完成，不在 SQL 层做 join（NFR-S4 ③ 明确禁止跨库 join）。
 
-### 1.5 运行时版本决策与 net8.0 替换表
+### 1.5 运行时版本决策与 net8.0 替换表（**历史备查 —— v2.4 已定稿 net10.0，本节不再作为可选项维护**）
 
 本文示例全部按 `net10.0` 写。这个决策需要显式记录而不是藏在评论里：**任务需求是 .NET 8，PRD 未指定版本**，而 .NET 8 已于 2026-11-10 结束支持（不再接收安全补丁）。因此本文选 .NET 10 LTS（支持至 2028-11-14），架构与代码结构不变。
 
@@ -199,7 +209,7 @@ MVP 只为**一个进程 + 一个数据库实例**，不做微服务拆分。这
 | `TimeProvider` | .NET 8 起提供 | 可用 | 否 |
 | 后台任务 | `BackgroundService` | 两版本一致 | 否 |
 
-**结论**：架构层面零改动，差异集中在包版本号与 `HybridCache` 一项。**但 .NET 8 不在支持期内，意味着安全补丁缺口——这是需要用户显式承担的风险，不是本文能替代的决策。** 若用户选择接受，把本节表格作为迁移清单执行；若用户选择 .NET 10，本节仅作为备查。
+**结论（v2.4 更新）**：已定稿 .NET 10，本节仅作历史备查，不再维护。其中一行从"备查"转为"采用"：`HybridCache`（.NET 9+ 内置、net10.0 可用）已纳入缓存基础设施（见 §2.4 缓存实现要点）；其余各行失效。
 
 ---
 
@@ -589,6 +599,14 @@ public sealed class OrgContextMiddleware
 ```csharp
 // 缓存键：orgctx:{userId}:{orgId}:{isSysAdmin}
 // 缓存值：{ orgKey, status, role, orgVer, isMember, isSystemAdmin }
+//
+// 【v2.4 缓存基础设施定稿】所有此类"短 TTL + 主动失效"缓存统一用 .NET 9+ 内置的
+// HybridCache（Microsoft.Extensions.Caching.Hybrid，net10.0 可用）：
+//   - L1 进程内内存（必选）+ L2 可选 Redis（多实例部署时开启，同一序列化配置）；
+//   - 上述 defaultorg / orgctx 等键全部走同一个 IHybridCache 实例（按 key 前缀分区）；
+//   - 主动失效用 RemoveAsync(key)（写路径已有，语义不变）；
+//   - 不再各自 new IMemoryCache / IDistributedCache，避免多实例部署时 L1 失效不同步。
+// 单实例部署可以不配 L2；配置差异只在 Program.cs 一处 AddHybridCache。
 // TTL 60s；成员移除 / 角色变更 / 组织状态变更 / 系统管理员撤销时显式 Remove
 var cached = await _cache.GetAsync<OrgContextSnapshot>(key);
 if (cached is not null)
@@ -4082,6 +4100,8 @@ M0 分库 + 认证  ──►  M1 内容  ──►  M2 协作  ──►  M3 �
 
 | 版本 | 日期 | 变更 |
 | --- | --- | --- |
+| v2.5 | 2026-12-03 | 产品简化定稿：①移除评审/审批/流程（状态机 draft→published→deprecated，发布即新版本，`review` 状态与「检查清单」文案删除）；②移除附件管理页与路由 #20（56→55 条），图片内联正文（点击全屏）、文件一律 download 链接；③新增 `POST /attachments/upload` 简化直传（multipart，100MB 上限）；④评论收敛：`PUT /comments/{id}` resolve 删除、`Comment.state` 废弃、评论无已解决/复制链接，`anchorText` 非空即行内评论（前端锚点高亮+定位），@提及由成员列表选择、后端原样存储；⑤查看页为唯一评论添加入口；⑥前端编辑器 TipTap 全功能 + 6 个自定义块基线固化。端点 138→135 行 |
+| v2.4 | 2026-12-03 | 目标框架定稿 .NET 10 / ASP.NET Core 10 / EF Core 10（`net10.0`，`Directory.Build.props` 统一）；§1.5 net8.0 回退表降级为历史备查；缓存基础设施统一采用 HybridCache（L1 必选 + L2 可选 Redis，覆盖 defaultorg / orgctx 等全部短 TTL 键，主动失效语义不变）；无端点/表结构/错误码变更 |
 | v2.3 | 2026-12-02 | 注册即入默认组织：`verify-email` 同事务 upsert `org_memberships`（默认组织 = `organizations.is_default_org`，角色 Member、`is_default=true`），返回 `next:"default-home"`；删除 `POST /org-selection/skip`、`POST /org-selection/organization` 与 `FinalizeOrgSelectionAsync` 的三去向，改为 `EnsureDefaultMembershipAsync` + 邀请/创建两条独立入口；新增默认空间：`spaces.is_default` + `ux_space_default`、`scrinalis_everyone` 预置 `everyone`「公共知识区」+3 页、新组织种子 `general`「通用」；默认组织可改：`POST /sys/orgs/{orgKey}/set-default`（系统管理员、平台审计、同事务迁移标记）与 `PATCH /me { defaultOrgKey }`；新增 `GET /me/home`、`GET /me` 增 `defaultOrgKey`、`GET /orgs/{orgKey}` 增 `defaultSpaceKey`、`POST /orgs/{orgKey}/spaces/{spaceKey}/set-default`；路由 #4 改 `/auth/welcome`；新增错误码 `LAST_ORG_MEMBERSHIP`(409)、`DEFAULT_SPACE_PROTECTED`(409)；端点 137→138 行、路由 56 条、错误码 A20/B12/C9=41 |
 | v2.2 | 2026-12-02 | 移除存储用量/配额：删 `storage_usage`、`organizations` 两个配额列、`GET /orgs/{orgKey}/storage`、`QUOTA_EXCEEDED`、`ORG_QUOTA_WARNING`、`org.quotaWarning`、路由 #39、`org_metrics_daily.storage_bytes`；新增平台系统管理员：`platform_admins`（唯一事实源）、`platform_audit_logs`、`sys_adm` 声明、`IOrgContextResolver` 系统管理员分支、`PermissionResolver` 第 ⓪ 步、`/sys/*` 15 个端点、路由 #52–#57、3 个新错误码；路由 56 条、错误码 A 档 20 条 |
 | v2.1 | 2026-12-02 | 契约缺口收敛：Cookie Path、403/404 口径、端点与 JSON 契约、错误码/存储上限/分词/枚举统一 |
